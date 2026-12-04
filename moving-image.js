@@ -60,7 +60,7 @@
       <img
         class="moving-image"
         alt="Karate"
-        src="https://assets.zyrosite.com/VGO88ANwtfczskUT/whatsapp-image-2026-09-11-at-22.25.46-cOe2DmrwtvUlBhQR.jpeg"
+        src="https://assets.zyrosite.com/VGO88ANwtfczskUT/917011642_4474205359498270_6965300204769195929_n-twmVg2bxBv63DHfn.jpg"
       >
     </div>
   `;

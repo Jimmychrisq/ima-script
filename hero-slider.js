@@ -1,108 +1,85 @@
 
 (() => {
-  // ==============================
+  'use strict';
+
+  // ============================
   // 1. Configuration
-  // ==============================
+  // ============================
 
   const SECTION_ID = 'zHBnDF';
   const INTERVAL = 6000;
-  const OVERLAY = 0.35;
+  const OVERLAY = 0.25;
+
+  const BASE = 'https://assets.zyrosite.com/VGO88ANwtfczskUT/';
 
   const images = [
-    'https://assets.zyrosite.com/VGO88ANwtfczskUT/whatsapp-image-2026-11-16-at-20.55.40-72AnPlg9YulmyvWI.jpeg',
+    'whatsapp-image-2026-11-16-at-20.55.40-72AnPlg9YulmyvWI.jpeg',
+    'whatsapp-image-2026-11-16-at-20.55.38-6y9aoBlpHGFA78vb.jpeg',
+    'whatsapp-image-2026-11-16-at-20.55.38-4-WjwLGkEHCmw7V5m6.jpeg',
+    'whatsapp-image-2026-11-16-at-20.55.37-1-F1TNfpNr2QRsHlo4.jpeg'
+  ].map(name => BASE + name);
 
-    'https://assets.zyrosite.com/VGO88ANwtfczskUT/whatsapp-image-2026-11-16-at-20.55.38-6y9aoBlpHGFA78vb.jpeg',
+  if (window.imaHeroV2) return;
+  window.imaHeroV2 = true;
 
-    'https://assets.zyrosite.com/VGO88ANwtfczskUT/whatsapp-image-2026-11-16-at-20.55.38-4-WjwLGkEHCmw7V5m6.jpeg',
-
-    'https://assets.zyrosite.com/VGO88ANwtfczskUT/whatsapp-image-2026-11-16-at-20.55.37-1-F1TNfpNr2QRsHlo4.jpeg'
-  ];
-
-  // ==============================
+  // ============================
   // 2. CSS
-  // ==============================
+  // ============================
 
   const style = document.createElement('style');
 
   style.textContent = `
-    .ima-hero-section {
-      position: relative !important;
-      overflow: hidden !important;
-      isolation: isolate;
-    }
-
-    .ima-hero-background {
+    #${SECTION_ID} .ima-v2-stage {
       position: absolute;
       inset: 0;
-      z-index: -1;
       overflow: hidden;
-      background: #111;
+      z-index: 1;
       pointer-events: none;
     }
 
-    .ima-hero-track {
+    #${SECTION_ID} .ima-v2-track {
       display: flex;
       width: 100%;
       height: 100%;
-      transition: transform 0.85s ease-in-out;
+      transition: transform .85s ease-in-out;
     }
 
-    .ima-hero-slide {
-      position: relative;
+    #${SECTION_ID} .ima-v2-slide {
       flex: 0 0 100%;
+      min-width: 0;
       height: 100%;
       overflow: hidden;
+      position: relative;
     }
 
-    .ima-hero-photo {
+    #${SECTION_ID} .ima-v2-slide img {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center;
-      transform: scale(1.05);
+      display: block;
     }
 
-    .ima-hero-slide.active:nth-child(4n+1)
-    .ima-hero-photo {
-      animation: imaZoomIn 7s linear both;
+    #${SECTION_ID} .ima-v2-slide.active img {
+      animation: imaV2Zoom 7s linear both;
     }
 
-    .ima-hero-slide.active:nth-child(4n+2)
-    .ima-hero-photo {
-      animation: imaPanRight 7s linear both;
+    #${SECTION_ID} .ima-v2-slide.active:nth-child(even) img {
+      animation-name: imaV2Pan;
     }
 
-    .ima-hero-slide.active:nth-child(4n+3)
-    .ima-hero-photo {
-      animation: imaZoomOut 7s linear both;
-    }
-
-    .ima-hero-slide.active:nth-child(4n+4)
-    .ima-hero-photo {
-      animation: imaPanLeft 7s linear both;
-    }
-
-    @keyframes imaZoomIn {
+    @keyframes imaV2Zoom {
       from {
-        transform: scale(1.05);
+        transform: scale(1.02);
       }
       to {
-        transform: scale(1.25);
+        transform: scale(1.22);
       }
     }
 
-    @keyframes imaZoomOut {
-      from {
-        transform: scale(1.25);
-      }
-      to {
-        transform: scale(1.05);
-      }
-    }
-
-    @keyframes imaPanRight {
+    @keyframes imaV2Pan {
       from {
         transform: scale(1.2) translateX(-5%);
       }
@@ -111,321 +88,506 @@
       }
     }
 
-    @keyframes imaPanLeft {
-      from {
-        transform: scale(1.2) translateX(5%);
-      }
-      to {
-        transform: scale(1.2) translateX(-5%);
-      }
-    }
-
-    .ima-hero-overlay {
+    #${SECTION_ID} .ima-v2-shade {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, ${OVERLAY});
+      background: rgba(0,0,0,${OVERLAY});
+    }
+
+    #${SECTION_ID} .ima-v2-controls {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
       pointer-events: none;
     }
 
-    .ima-hero-arrow {
+    #${SECTION_ID} .ima-v2-controls button {
+      pointer-events: auto;
+      cursor: pointer;
+      color: white;
+      background: rgba(0,0,0,.5);
+      border: 1px solid #fff9;
+      padding: 0;
+    }
+
+    #${SECTION_ID} .ima-v2-arrow {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      z-index: 100;
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255,255,255,0.5);
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      background: rgba(0,0,0,0.3);
-      color: white;
-      font-size: 30px;
-      cursor: pointer;
-      transition: background 0.3s;
+      font-size: 28px;
     }
 
-    .ima-hero-arrow:hover {
-      background: rgba(0,0,0,0.7);
+    #${SECTION_ID} .ima-v2-prev {
+      left: 12px;
     }
 
-    .ima-hero-prev {
-      left: 18px;
+    #${SECTION_ID} .ima-v2-next {
+      right: 12px;
     }
 
-    .ima-hero-next {
-      right: 18px;
-    }
-
-    .ima-hero-dots {
+    #${SECTION_ID} .ima-v2-bottom {
       position: absolute;
-      bottom: 20px;
+      bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
       gap: 10px;
-      z-index: 100;
     }
 
-    .ima-hero-dot {
-      width: 9px;
-      height: 9px;
-      padding: 0;
-      border: none;
+    #${SECTION_ID} .ima-v2-dot {
+      width: 12px;
+      height: 12px;
       border-radius: 20px;
-      background: rgba(255,255,255,0.5);
-      cursor: pointer;
-      transition: all 0.3s ease;
     }
 
-    .ima-hero-dot.active {
-      width: 26px;
+    #${SECTION_ID} .ima-v2-dot.active {
       background: white;
+      width: 24px;
+    }
+
+    #${SECTION_ID} .ima-v2-pause {
+      border-radius: 6px;
+      min-width: 30px;
+      height: 28px;
     }
 
     @media (max-width: 768px) {
-      .ima-hero-arrow {
+      #${SECTION_ID} .ima-v2-arrow {
         width: 32px;
         height: 32px;
         font-size: 22px;
       }
-
-      .ima-hero-prev {
-        left: 8px;
-      }
-
-      .ima-hero-next {
-        right: 8px;
-      }
-
-      .ima-hero-dots {
-        bottom: 12px;
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .ima-hero-track {
+      #${SECTION_ID} .ima-v2-track {
         transition: none;
       }
 
-      .ima-hero-slide.active .ima-hero-photo {
+      #${SECTION_ID} .ima-v2-slide img {
         animation: none !important;
       }
     }
   `;
 
-  document.head.appendChild(style);
+  document.head.append(style);
 
-  // ==============================
-  // 3. Initialize slider
-  // ==============================
+  let current = null;
+  let readyImages = [];
 
-  function initSlider() {
+  const reduced = matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+
+  // ============================
+  // 3. Mount slider
+  // ============================
+
+  function mount() {
+
     const section = document.getElementById(SECTION_ID);
 
-    if (!section) return false;
+    const original = section?.querySelector(
+      '.block-background__image'
+    );
 
-    // Prevent duplicate initialization
-    if (section.dataset.imaSlider === 'true') {
-      return true;
+    const host =
+      original?.closest('picture')?.parentElement ||
+      original?.parentElement;
+
+    if (
+      !section ||
+      !host ||
+      host === section ||
+      !readyImages.length
+    ) return;
+
+    // Check actual components instead of dataset
+
+    if (
+      current &&
+      current.section === section &&
+      current.host === host &&
+      host.contains(current.stage) &&
+      section.contains(current.controls) &&
+      current.stage.querySelectorAll(
+        '.ima-v2-slide'
+      ).length === readyImages.length &&
+      current.controls.querySelectorAll(
+        '.ima-v2-arrow'
+      ).length === 2
+    ) return;
+
+    current?.cleanup();
+
+    // Keep original Hostinger background
+
+    const oldHostPosition = host.style.position;
+    const oldSectionPosition = section.style.position;
+
+    if (getComputedStyle(host).position === 'static') {
+      host.style.position = 'relative';
     }
 
-    section.dataset.imaSlider = 'true';
-    section.classList.add('ima-hero-section');
+    if (getComputedStyle(section).position === 'static') {
+      section.style.position = 'relative';
+    }
 
-    // Create background
-    const background = document.createElement('div');
-    background.className = 'ima-hero-background';
-    background.setAttribute('aria-hidden', 'true');
+    function make(tag, cls, parent) {
+      const el = document.createElement(tag);
+      el.className = cls;
 
-    const track = document.createElement('div');
-    track.className = 'ima-hero-track';
+      if (parent) parent.append(el);
 
-    // Create photo slides
-    images.forEach((url) => {
-      const slide = document.createElement('div');
-      slide.className = 'ima-hero-slide';
+      return el;
+    }
 
-      const photo = document.createElement('img');
-      photo.className = 'ima-hero-photo';
-      photo.alt = '';
-      photo.src = url;
+    const stage = make('div', 'ima-v2-stage');
 
-      photo.onerror = () => {
-        console.error('IMA slider image failed:', url);
-      };
+    stage.setAttribute('aria-hidden', 'true');
 
-      slide.appendChild(photo);
-      track.appendChild(slide);
+    const track = make(
+      'div',
+      'ima-v2-track',
+      stage
+    );
+
+    readyImages.forEach(url => {
+
+      const slide = make(
+        'div',
+        'ima-v2-slide',
+        track
+      );
+
+      const img = make('img', '', slide);
+
+      img.alt = '';
+      img.src = url;
+
     });
 
-    background.appendChild(track);
+    make('div', 'ima-v2-shade', stage);
 
-    // Dark overlay
-    const overlay = document.createElement('div');
-    overlay.className = 'ima-hero-overlay';
+    host.append(stage);
 
-    background.appendChild(overlay);
-    section.prepend(background);
-
-    // ==============================
+    // ============================
     // 4. Navigation controls
-    // ==============================
+    // ============================
 
-    const prev = document.createElement('button');
-    prev.type = 'button';
-    prev.className = 'ima-hero-arrow ima-hero-prev';
-    prev.textContent = '‹';
-    prev.setAttribute('aria-label', 'Previous slide');
+    const controls = make(
+      'div',
+      'ima-v2-controls'
+    );
 
-    const next = document.createElement('button');
-    next.type = 'button';
-    next.className = 'ima-hero-arrow ima-hero-next';
-    next.textContent = '›';
-    next.setAttribute('aria-label', 'Next slide');
+    function button(cls, label, txt, parent) {
 
-    const dots = document.createElement('div');
-    dots.className = 'ima-hero-dots';
+      const b = make('button', cls, parent);
+
+      b.type = 'button';
+      b.setAttribute('aria-label', label);
+      b.textContent = txt;
+
+      return b;
+    }
+
+    const prev = button(
+      'ima-v2-arrow ima-v2-prev',
+      'Previous slide',
+      '‹',
+      controls
+    );
+
+    const next = button(
+      'ima-v2-arrow ima-v2-next',
+      'Next slide',
+      '›',
+      controls
+    );
+
+    const bottom = make(
+      'div',
+      'ima-v2-bottom',
+      controls
+    );
+
+    const dots = readyImages.map((_, i) =>
+      button(
+        'ima-v2-dot',
+        `Slide ${i + 1}`,
+        '',
+        bottom
+      )
+    );
+
+    const pause = button(
+      'ima-v2-pause',
+      'Pause slideshow',
+      'Ⅱ',
+      bottom
+    );
+
+    section.append(controls);
 
     let index = 0;
     let timer = null;
+    let paused = reduced;
+    let x = 0;
+    let y = 0;
 
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+    // ============================
+    // 5. Slide switching
+    // ============================
 
-    images.forEach((url, i) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'ima-hero-dot';
+    function show(i) {
 
-      dot.setAttribute(
-        'aria-label',
-        `Go to slide ${i + 1}`
-      );
-
-      dot.addEventListener('click', () => {
-        showSlide(i);
-        restartTimer();
-      });
-
-      dots.appendChild(dot);
-    });
-
-    section.appendChild(prev);
-    section.appendChild(next);
-    section.appendChild(dots);
-
-    // ==============================
-    // 5. Change slides
-    // ==============================
-
-    function showSlide(i) {
-      index = (i + images.length) % images.length;
+      index =
+        (i + readyImages.length) %
+        readyImages.length;
 
       track.style.transform =
         `translateX(-${index * 100}%)`;
 
-      Array.from(track.children).forEach((slide, j) => {
-        slide.classList.toggle('active', j === index);
+      [...track.children].forEach((s, j) => {
+        s.classList.toggle('active', j === index);
       });
 
-      Array.from(dots.children).forEach((dot, j) => {
-        dot.classList.toggle('active', j === index);
-        dot.setAttribute(
-          'aria-current',
-          j === index ? 'true' : 'false'
-        );
-      });
-    }
+      dots.forEach((d, j) => {
 
-    function stopTimer() {
-      clearInterval(timer);
-      timer = null;
-    }
+        d.classList.toggle('active', j === index);
 
-    function restartTimer() {
-      stopTimer();
-
-      if (reducedMotion || document.hidden) return;
-
-      timer = setInterval(() => {
-        if (!section.isConnected) {
-          stopTimer();
-          return;
+        if (j === index) {
+          d.setAttribute('aria-current', 'true');
+        } else {
+          d.removeAttribute('aria-current');
         }
 
-        showSlide(index + 1);
-      }, INTERVAL);
+      });
     }
 
-    prev.addEventListener('click', () => {
-      showSlide(index - 1);
-      restartTimer();
+    function restart() {
+
+      clearInterval(timer);
+
+      if (
+        !paused &&
+        !document.hidden &&
+        readyImages.length > 1
+      ) {
+        timer = setInterval(
+          () => show(index + 1),
+          INTERVAL
+        );
+      }
+    }
+
+    function go(i) {
+      show(i);
+      restart();
+    }
+
+    function updatePause() {
+
+      pause.textContent = paused ? '▶' : 'Ⅱ';
+
+      pause.setAttribute(
+        'aria-label',
+        paused ? 'Play slideshow' : 'Pause slideshow'
+      );
+
+      stage.querySelectorAll('img').forEach(img => {
+        img.style.animationPlayState =
+          paused ? 'paused' : 'running';
+      });
+    }
+
+    prev.onclick = () => go(index - 1);
+
+    next.onclick = () => go(index + 1);
+
+    dots.forEach((d, i) => {
+      d.onclick = () => go(i);
     });
 
-    next.addEventListener('click', () => {
-      showSlide(index + 1);
-      restartTimer();
-    });
+    pause.onclick = () => {
+      paused = !paused;
+      updatePause();
+      restart();
+    };
 
-    // ==============================
+    // ============================
     // 6. Mobile swipe
-    // ==============================
+    // ============================
 
-    let touchX = 0;
-    let touchY = 0;
+    const start = e => {
+      x = e.touches[0].clientX;
+      y = e.touches[0].clientY;
+    };
 
-    section.addEventListener('touchstart', (e) => {
-      touchX = e.touches[0].clientX;
-      touchY = e.touches[0].clientY;
-    }, { passive: true });
+    const end = e => {
 
-    section.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].clientX - touchX;
-      const dy = e.changedTouches[0].clientY - touchY;
+      const dx = e.changedTouches[0].clientX - x;
+      const dy = e.changedTouches[0].clientY - y;
 
-      if (Math.abs(dx) > 50 &&
-          Math.abs(dx) > Math.abs(dy)) {
-
-        showSlide(index + (dx < 0 ? 1 : -1));
-        restartTimer();
+      if (
+        Math.abs(dx) > 50 &&
+        Math.abs(dx) > Math.abs(dy)
+      ) {
+        go(index + (dx < 0 ? 1 : -1));
       }
-    }, { passive: true });
+    };
 
-    // Pause when browser tab is hidden
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        stopTimer();
-      } else if (section.isConnected) {
-        restartTimer();
+    section.addEventListener(
+      'touchstart',
+      start,
+      { passive: true }
+    );
+
+    section.addEventListener(
+      'touchend',
+      end,
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'visibilitychange',
+      restart
+    );
+
+    // ============================
+    // 7. Cleanup and recovery
+    // ============================
+
+    current = {
+      section,
+      host,
+      stage,
+      controls,
+
+      cleanup() {
+
+        clearInterval(timer);
+
+        section.removeEventListener(
+          'touchstart',
+          start
+        );
+
+        section.removeEventListener(
+          'touchend',
+          end
+        );
+
+        document.removeEventListener(
+          'visibilitychange',
+          restart
+        );
+
+        stage.remove();
+        controls.remove();
+
+        host.style.position = oldHostPosition;
+        section.style.position = oldSectionPosition;
       }
-    });
+    };
 
-    showSlide(0);
-    restartTimer();
+    show(0);
+    updatePause();
+    restart();
 
-    console.log('IMA Hero Slider initialized:', SECTION_ID);
-
-    return true;
+    console.log(
+      'IMA Hero V2 ready',
+      readyImages.length
+    );
   }
 
-  // ==============================
-  // 7. Wait for Hostinger page
-  // ==============================
+  // ============================
+  // 8. Preload images
+  // ============================
 
-  initSlider();
+  function start() {
 
-  const observer = new MutationObserver(() => {
-    initSlider();
-  });
+    Promise.all(
 
-  observer.observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
+      images.map(url => new Promise(resolve => {
+
+        const img = new Image();
+
+        const timeout = setTimeout(
+          () => resolve(null),
+          15000
+        );
+
+        img.onload = () => {
+          clearTimeout(timeout);
+          resolve(url);
+        };
+
+        img.onerror = () => {
+          clearTimeout(timeout);
+          console.warn('IMA image failed', url);
+          resolve(null);
+        };
+
+        img.src = url;
+
+      }))
+
+    ).then(results => {
+
+      readyImages = results.filter(Boolean);
+
+      if (!readyImages.length) {
+
+        console.warn(
+          'IMA Hero V2: no images loaded; native background retained'
+        );
+
+        return;
+      }
+
+      mount();
+
+      let pending;
+
+      const observer = new MutationObserver(() => {
+
+        clearTimeout(pending);
+
+        pending = setTimeout(mount, 300);
+
+      });
+
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true
+      });
+
+      setInterval(mount, 3000);
+
+    });
+  }
+
+  // ============================
+  // 9. Delayed initialization
+  // ============================
+
+  if (document.readyState === 'complete') {
+
+    setTimeout(start, 3000);
+
+  } else {
+
+    window.addEventListener(
+      'load',
+      () => setTimeout(start, 3000),
+      { once: true }
+    );
+
+  }
 
 })();
